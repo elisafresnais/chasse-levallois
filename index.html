@@ -1,5 +1,10 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b93a6e">
 <title>Mon Levallois, pour toi</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
 <style>
@@ -63,7 +68,30 @@ details .msg{padding:0 16px 16px}
 .reset{margin-top:28px;background:none;border:0;color:var(--soft);font:14px "Nunito Sans",sans-serif;text-decoration:underline;cursor:pointer;padding:8px 0}
 @media(prefers-reduced-motion:reduce){.reveal,.shake,.route .fill{animation:none;transition:none}}
 @media(max-width:380px){.stop span{font-size:11px}.dot{width:28px;height:28px}.route::before,.route .fill{top:21px}}
+/* Desktop / tablette : le carnet devient une carte centrée posée sur le fond rose */
+@media(min-width:760px){
+  body{padding-bottom:64px}
+  .wrap{max-width:760px}
+  header{padding-block:64px 4px;text-align:center}
+  h1{font-size:64px;margin-bottom:10px}
+  .sub{font-size:19px;margin-bottom:40px}
+  .route{max-width:680px;margin:0 auto;padding-top:10px}
+  .route::before,.route .fill{top:28px}
+  .dot{width:40px;height:40px;font-size:16px}
+  .stop{gap:8px}
+  .stop span{font-size:14px}
+  .wave{max-width:760px;width:calc(100% - 64px);margin:30px auto 0;height:32px}
+  main{max-width:760px;width:calc(100% - 64px);margin:0 auto;border-radius:28px;min-height:0;padding:56px 0 40px;box-shadow:0 40px 90px -40px rgba(40,0,20,.55)}
+  main .wrap{padding-left:64px;padding-right:64px}
+  body{font-size:18px}
+  h2{font-size:46px;margin-bottom:24px}
+  .kicker{font-size:15px}
+  .go{padding:18px 22px}
+  .final svg{width:150px;height:150px}
+}
 </style>
+</head>
+<body>
 
 <header>
   <div class="wrap">
@@ -182,3 +210,5 @@ $('reset').onclick = () => {
 render(false);
 }
 </script>
+</body>
+</html>
