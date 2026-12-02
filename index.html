@@ -1,0 +1,184 @@
+<title>Mon Levallois, pour toi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, tendre et intime
+   IDEA un carnet de route du quartier : chaque lieu se débloque comme une page qu'on tourne
+   PICTURE la ligne du parcours, la Seine en tête, six arrêts qui s'allument un à un
+   COLOUR bleu Seine profond, papier blanc, abricot pour ce qui est débloqué
+   TYPE DM Serif Display + Nunito Sans
+   LAYOUT téléphone d'abord : titre, ligne du parcours, carte de l'étape en cours, étapes passées repliées */
+:root{color-scheme:light dark;--sea:light-dark(#b93a6e,#4a1630);--sea2:light-dark(#d14d82,#8a2c5c);--paper:light-dark(#fff8fa,#22121a);--ink:light-dark(#3a1428,#fbeef3);--soft:light-dark(#8a5a6e,#d6aebf);--apri:#ffc2d8;--apri-d:light-dark(#c2185b,#ffb3cd);--line:light-dark(#f3d9e3,#4a2a38);--mark:light-dark(#ffe1ec,#5a2440)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--sea);color:var(--ink);font:17px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;min-height:100svh}
+.wrap{max-width:620px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{padding-block:calc(env(safe-area-inset-top,0px) + 34px) 22px;color:#fff}
+h1{font:400 clamp(36px,10vw,52px)/1.05 "DM Serif Display",Georgia,serif;letter-spacing:-.02em;margin:0 0 6px}
+.sub{color:#ffe3ec;margin:0 0 24px;font-size:16px}
+.route{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;padding-top:8px}
+.route::before{content:"";position:absolute;left:7%;right:7%;top:23px;height:3px;background:rgba(255,255,255,.22);border-radius:3px}
+.route .fill{position:absolute;left:7%;top:23px;height:3px;background:var(--apri);border-radius:3px;transition:width .6s ease}
+.stop{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.dot{width:32px;height:32px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:var(--sea);color:#ffe3ec;display:grid;place-items:center;font-weight:800;font-size:14px;position:relative;z-index:1}
+.stop.done .dot{background:var(--apri);border-color:var(--apri);color:#5a1030}
+.stop.now .dot{background:#fff;border-color:#fff;color:var(--sea);box-shadow:0 0 0 6px rgba(255,194,216,.5)}
+.stop span{font-size:12px;line-height:1.25;color:#ffe3ec}
+.stop.done span,.stop.now span{color:#fff;font-weight:600}
+.wave{display:block;width:100%;height:28px;margin-top:22px}
+main{background:var(--paper);border-radius:28px 28px 0 0;padding-block:30px calc(48px + env(safe-area-inset-bottom,0px));min-height:60svh}
+.kicker{color:var(--apri-d);font-weight:800;font-size:14px;margin:0 0 4px}
+h2{font:400 clamp(28px,7.5vw,38px)/1.1 "DM Serif Display",Georgia,serif;letter-spacing:-.01em;margin:0 0 18px}
+.msg p{margin:0 0 14px}
+.go{background:color-mix(in srgb,var(--apri) 18%,var(--paper));border-left:4px solid var(--apri);border-radius:4px 14px 14px 4px;padding:14px 16px;margin:20px 0 0;font-weight:600}
+.go p{margin:0 0 8px}.go p:last-child{margin:0}
+mark{background:var(--mark);color:inherit;padding:0 4px;border-radius:4px;font-weight:600}
+.hint{margin-top:16px}
+.hintbtn{background:none;border:1.5px solid var(--line);color:var(--soft);border-radius:999px;padding:10px 18px;font:600 15px "Nunito Sans",sans-serif;cursor:pointer;min-height:44px}
+.hintbtn:hover{border-color:var(--soft);color:var(--ink)}
+.hinttxt{margin:10px 0 0;color:var(--soft);font-style:italic}
+form{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+label{display:block;font-weight:800;font-size:15px;margin-bottom:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 180px;font:600 18px "Nunito Sans",sans-serif;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:var(--ink);min-height:52px}
+input:focus{outline:none;border-color:var(--apri)}
+.ok{flex:0 0 auto;background:var(--sea2);color:#fff;border:0;border-radius:14px;padding:0 24px;font:800 17px "Nunito Sans",sans-serif;cursor:pointer;min-height:52px}
+.ok:hover{background:var(--sea)}.ok:active{transform:translateY(1px)}
+.err{color:#c0392b;font-weight:600;margin:10px 0 0;min-height:1.4em}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.reveal{animation:up .5s ease both}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.final{text-align:center;padding-block:10px}
+.final svg{width:120px;height:120px;margin:0 auto 10px;display:block}
+.past{margin-top:40px}
+.past h3{font:800 15px "Nunito Sans",sans-serif;color:var(--soft);margin:0 0 10px}
+details{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+summary{cursor:pointer;padding:14px 16px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px;min-height:48px;align-items:center}
+summary::after{content:"+";color:var(--apri-d);font-weight:800;font-size:20px}
+details[open] summary::after{content:"–"}
+details .msg{padding:0 16px 16px}
+.reset{margin-top:28px;background:none;border:0;color:var(--soft);font:14px "Nunito Sans",sans-serif;text-decoration:underline;cursor:pointer;padding:8px 0}
+@media(prefers-reduced-motion:reduce){.reveal,.shake,.route .fill{animation:none;transition:none}}
+@media(max-width:380px){.stop span{font-size:11px}.dot{width:28px;height:28px}.route::before,.route .fill{top:21px}}
+</style>
+
+<header>
+  <div class="wrap">
+    <h1>Mon Levallois, pour toi</h1>
+    <p class="sub">Une chasse au trésor, un lieu après l'autre.</p>
+    <div class="route" id="route"><div class="fill" id="fill"></div></div>
+  </div>
+  <svg class="wave" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14 Q25 4 50 14 T100 14 T150 14 T200 14 T250 14 T300 14 T350 14 T400 14" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"/><path d="M0 22 Q25 12 50 22 T100 22 T150 22 T200 22 T250 22 T300 22 T350 22 T400 22" fill="none" stroke="rgba(255,194,216,.7)" stroke-width="2"/></svg>
+</header>
+
+<main>
+  <div class="wrap">
+    <section id="current"></section>
+    <section class="past" id="past" hidden><h3>Les étapes déjà débloquées</h3><div id="pastList"></div></section>
+    <button class="reset" id="reset" type="button">Recommencer depuis le début</button>
+  </div>
+</main>
+
+<script>
+{
+const S = [
+  {short:"Départ", place:"Chez toi", title:"Bienvenue à Levallois !",
+   paras:["Aujourd'hui, je te fais visiter la ville à travers mes yeux : les endroits qui m'ont fait l'aimer, et que j'ai envie de te transmettre.",
+     "Le sport a toujours été là dans ta vie. Parfois trop présent, parfois pas de la bonne façon, mais toujours là pour te soutenir. Aujourd'hui, j'ai l'impression que tu as enfin trouvé la paix avec lui.",
+     "Pour moi, il a longtemps eu une résonance boulimique : une obligation familiale, puis une contrainte, jusqu'à ce que j'arrête. Et en arrivant ici, j'ai redécouvert la course à pied, et une routine qui me fait un bien fou."],
+   go:["Première étape : là où je cours. Une fois sur l'île, passe devant le seul endroit où tu pourras croiser de meilleurs coureurs que moi, même si c'est plus facile pour eux, avec leurs quatre pattes. Puis descends là où le bois flotte presque sur l'eau."],
+   hint:"Prends le pont vers Asnières et descends les escaliers côté Levallois. Cherche les chiens, puis les pontons au bord de la Seine.", label:"Mot de passe", pw:"1h07"},
+  {short:"Pontons", place:"Les pontons de l'île de la Jatte", title:"Mon refuge",
+   paras:["Une des choses que je préfère à Levallois, ce sont ses espaces verts. Il y en a un où j'allais me réfugier toutes les fins d'après-midi de télétravail, quand je ne voyais plus le bout de G&M et que je ne supportais plus d'être seule chez moi devant mon écran.",
+     "Même si j'y ai croisé quelques vieilles daronnes racistes, ça reste l'un de mes endroits préférés. Je ne compte plus les fois où j'y ai pris un livre avant d'aller m'asseoir sur un banc, pour attraper mon seul rayon de soleil de la journée."],
+   go:["Va dans ce parc et cherche une toute petite maison où personne n'habite, mais où les histoires vont et viennent : on y prend, on y laisse, sans rien payer."],
+   hint:"C'est une boîte à livres.", label:"Mot de passe", pw:"démission"},
+  {short:"Boîte à livres", place:"La boîte à livres de la Planchette", title:"Ma deuxième maison",
+   paras:["Lire a toujours été l'une de mes passions, et l'un de mes love languages. La première librairie qui m'a accueillie, quand je suis devenue fan de lecture, c'était Atout Livre à Daumesnil.",
+     "En arrivant ici, j'en ai trouvé une autre qui est devenue comme une deuxième maison, à deux pas de mon premier appart."],
+   go:["Son nom fait un compliment à ce qu'on lit en premier sur la couverture d'un livre.","Trouve-la et présente-toi au comptoir : une commande à mon nom t'y attend. Son titre sera le mot de passe qui te permettra de passer à l'étape suivante."],
+   hint:"Ce qu'on lit en premier sur une couverture, c'est le titre. Et dans cette librairie, ils sont beaux.", label:"Le titre du livre", pw:"Une belle vie"},
+  {short:"Librairie", place:"Les Beaux Titres", title:"Notre premier nid",
+   paras:["Comment penser à Levallois sans penser au premier appart qui a vu notre couple se construire, Dorian et moi ? Notre premier vrai appart à deux.",
+     "Petit et sombre, mais je n'y ai que des bons souvenirs."],
+   go:["Il est juste à côté. Trouve le code pour entrer.","Le code : 1er chiffre, le nombre de pièces de notre premier appart. 2e, le nombre de mousquetaires. 3e, le nombre de jours dans une semaine. 4e, le nombre d'amis dans Friends. 5e, le nombre de meilleures amies que j'ai : toi."],
+   hint:"Le code commence par 237.", label:"Mot de passe", pw:"cocon"},
+  {short:"Appart", place:"Notre premier appart", title:"Toute ma vie ici",
+   paras:["S'il y a un endroit qui résume ma vie ici, c'est celui-là. J'y suis allée plus de fois que je ne pourrais les compter, souvent seule, et ça a toujours été un de mes moments préférés.",
+     "Un endroit où je me sens bien, peu importe la journée que j'ai passée."],
+   go:["C'est l'endroit de Levallois où j'ai passé le plus d'heures dans le noir.","Rends-toi devant son entrée."],
+   hint:"Grand écran, fauteuils et pop-corn : c'est le cinéma Pathé, dans le centre commercial.", label:"Mot de passe", pw:"Little miss sunshine"},
+  {short:"Ciné", place:"Le Pathé Levallois", title:"Plus qu'une étape",
+   paras:["Plus qu'une étape avant ton trésor."],
+   go:["Tu le trouveras assise confortablement à une table chaleureuse, devant une Nicole. Oui, une Nicole : c'est un dessert.","Et l'endroit qui la sert, j'adore encore plus y aller manger depuis que je suis en couple avec un Normand."],
+   hint:"C'est une crêperie, et elle porte le nom d'un personnage de l'Antiquité.", label:"Le dernier mot de passe", pw:"bravo"},
+  {short:"Trésor", place:"Brutus", title:"Bienvenue chez toi",
+   paras:["Tu as fait le tour de mon Levallois. Les pontons, la Planchette, les Beaux Titres, notre premier appart, le ciné, et maintenant Brutus.",
+     "Ces endroits m'ont aidée à me sentir chez moi ici. Maintenant, ils sont aussi un peu à toi.","Bienvenue à Levallois. Je suis tellement contente que tu sois là."]}
+];
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+const fmt = t => t.replace(/\[([^\]]+)\]/g,'<mark>$1</mark>');
+const KEY = 'chasse-levallois-step';
+let u = 0;
+try{ const v = parseInt(localStorage.getItem(KEY),10); if(v>=0 && v<S.length) u = v; }catch(e){}
+const save = () => { try{ localStorage.setItem(KEY,String(u)); }catch(e){} };
+const $ = id => document.getElementById(id);
+
+const body = s => `<div class="msg">${s.paras.map(p=>`<p>${fmt(p)}</p>`).join('')}${s.go?`<div class="go">${s.go.map(p=>`<p>${fmt(p)}</p>`).join('')}</div>`:''}</div>`;
+
+function drawRoute(){
+  $('route').innerHTML = '<div class="fill" id="fill"></div>' + S.map((s,i)=>{
+    const c = i<u ? 'done' : i===u ? 'now' : '';
+    return `<div class="stop ${c}"><div class="dot">${i<u?'✓':i+1}</div><span>${i<=u?s.short:'?'}</span></div>`;
+  }).join('');
+  const pct = (u/(S.length-1))*86;
+  requestAnimationFrame(()=>{ $('fill').style.width = pct+'%'; });
+}
+
+function drawCurrent(anim){
+  const s = S[u];
+  const last = u===S.length-1;
+  let h = `<div class="${anim?'reveal':''}">`;
+  if(last){
+    h += `<div class="final"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="var(--apri)"/><path d="M36 50h48l-6 40H42z" fill="#fff"/><path d="M30 44h60v10H30z" fill="#b93a6e"/><path d="M60 44v46" stroke="var(--apri)" stroke-width="6"/><path d="M60 44c-8-14-24-12-20-2 3 6 20 2 20 2zm0 0c8-14 24-12 20-2-3 6-20 2-20 2z" fill="#b93a6e"/></svg></div>`;
+  }
+  h += `<p class="kicker">${last?'Trésor trouvé':'Étape '+(u+1)+' sur '+(S.length-1)}</p><h2>${s.title}</h2>${body(s)}`;
+  if(s.hint){
+    h += `<div class="hint"><button class="hintbtn" type="button" id="hb">Je sèche, un indice ?</button><p class="hinttxt" id="ht" hidden>${fmt(s.hint)}</p></div>`;
+  }
+  if(s.pw){
+    h += `<form id="f" autocomplete="off"><label for="pw">${s.label}</label><div class="row"><input id="pw" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Tape le mot ici"><button class="ok" type="submit">Débloquer</button></div><p class="err" id="err" aria-live="polite"></p></form>`;
+  }
+  h += `</div>`;
+  $('current').innerHTML = h;
+  if(s.hint) $('hb').onclick = () => { $('ht').hidden = false; $('hb').hidden = true; };
+  if(s.pw) $('f').onsubmit = e => {
+    e.preventDefault();
+    const v = $('pw').value;
+    if(norm(v) === norm(s.pw)){ u++; save(); render(true); window.scrollTo({top:0,behavior:'smooth'}); }
+    else {
+      $('err').textContent = v.trim() ? "Ce n'est pas tout à fait ça, réessaie." : "Tape d'abord le mot de passe.";
+      const f = $('f'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
+    }
+  };
+}
+
+function drawPast(){
+  $('past').hidden = u===0;
+  $('pastList').innerHTML = S.slice(0,u).reverse().map(s=>`<details><summary>${s.title}</summary>${body(s)}</details>`).join('');
+}
+
+function render(anim){ drawRoute(); drawCurrent(anim); drawPast(); }
+
+let armed = false;
+$('reset').onclick = () => {
+  if(!armed){ armed = true; $('reset').textContent = 'Sûre ? Touche encore pour tout recommencer'; setTimeout(()=>{armed=false;$('reset').textContent='Recommencer depuis le début';},4000); return; }
+  armed = false; u = 0; save(); $('reset').textContent='Recommencer depuis le début'; render(true);
+};
+
+render(false);
+}
+</script>
